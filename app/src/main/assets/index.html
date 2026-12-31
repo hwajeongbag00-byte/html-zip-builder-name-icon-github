@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0284c7">
+<title>HTML to ZIP 빌더 (GitHub / Android)</title>
+<style>
+:root{--sky:#0284c7;--sky2:#0ea5e9;--sky-bg:#f0f9ff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--danger:#e11d48;--ok:#059669}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.header-in{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--sky2);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+h1{font-size:17px;margin:0;line-height:1.2}
+.sub{font-size:12px;color:var(--muted);margin:2px 0 0}
+.pill{margin-left:auto;font-size:11px;color:#0369a1;background:var(--sky-bg);border:1px solid #bae6fd;border-radius:999px;padding:5px 9px;white-space:nowrap}
+main{max-width:880px;margin:0 auto;padding:16px 16px 28px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--sky-bg);border:1px solid #e0f2fe;padding:5px;border-radius:14px;margin-bottom:14px;position:sticky;top:65px;z-index:15}
+.tab{border:0;background:transparent;border-radius:10px;padding:10px 4px;font-size:14px;font-weight:700;color:#0369a1;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{background:var(--sky);color:#fff;box-shadow:0 2px 8px rgba(2,132,199,.25)}
+.panel{display:none}.panel.active{display:block}
+section{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;background:#fff}
+h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.num{width:24px;height:24px;border-radius:50%;background:var(--sky-bg);color:var(--sky);display:inline-grid;place-items:center;font-size:12px;flex:none}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{border:1px solid var(--sky);background:var(--sky);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.btn:hover{background:#0369a1}.btn:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.secondary{background:#fff;color:var(--sky)}.btn.secondary:hover{background:var(--sky-bg)}
+.btn.small{padding:8px 12px;min-height:40px;font-size:13px}
+.btn.link{background:none;border:0;color:var(--sky);min-height:36px;padding:6px}
+#drop-zone{border:2px dashed #cbd5e1;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;outline:none}
+#drop-zone:hover,#drop-zone:focus-visible{border-color:var(--sky2);background:var(--sky-bg)}
+#drop-zone.drag{border-color:var(--sky);background:var(--sky-bg)}
+.drop-icon{font-size:34px;line-height:1;margin-bottom:10px}
+.drop-title{font-weight:700;margin:0 0 4px}.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+#file-info{display:none;align-items:center;gap:12px;background:var(--sky-bg);border:1px solid #bae6fd;border-radius:14px;padding:14px;text-align:left}
+#file-info.show{display:flex}
+.file-ic{width:42px;height:42px;border-radius:11px;background:#fff;display:grid;place-items:center;font-size:20px;flex:none}
+#file-name{font-weight:800;margin:0;word-break:break-all}
+#file-size,#file-meta{font-size:12px;color:#0369a1;margin:2px 0 0;word-break:break-word}
+#btn-remove-file{margin-left:auto;flex:none;background:#fff;color:var(--danger);border:1px solid #fecdd3;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;min-height:40px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.lab{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}
+input[type=text],input[type=url]{width:100%;font-size:16px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--text);outline:none}
+input:focus{border-color:var(--sky2);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+input.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(225,29,72,.14)}
+.err{display:none;font-size:12px;color:var(--danger);margin:6px 0 0}.err.show{display:block}
+.icon-wrap{display:flex;gap:16px;align-items:flex-start;margin-top:18px;padding-top:18px;border-top:1px solid #f1f5f9}
+#icon-preview-box{width:80px;height:80px;border-radius:20px;background:var(--sky2);color:#fff;display:grid;place-items:center;overflow:hidden;flex:none;border:1px solid var(--line)}
+#icon-preview-text{font-size:26px;font-weight:800}
+#icon-preview-img{width:100%;height:100%;object-fit:cover;display:none}
+#icon-preview-img.show{display:block}
+#btn-reset-icon{display:none;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:6px 2px}
+#btn-reset-icon.show{display:block}
+.icon-controls{flex:1;min-width:0;display:grid;gap:9px}
+.inline{display:flex;gap:8px}.inline input{flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card.android{border-color:#bae6fd;background:var(--sky-bg)}
+.card h3{margin:0;font-size:15px}.card p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.card ul{margin:0;padding-left:17px;font-size:12px;color:#475569;display:grid;gap:4px}
+.card .btn{margin-top:auto;width:100%}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;background:rgba(255,255,255,.75);padding:1px 4px;border-radius:5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.toggle input{width:20px;height:20px;accent-color:var(--sky)}
+#preview-frame{width:100%;height:65vh;min-height:420px;border:1px solid var(--line);border-radius:16px;background:#fff;display:none}
+#preview-frame.show{display:block}
+#preview-empty{border:1px dashed #cbd5e1;border-radius:16px;padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:440px;margin:0 auto;background:#0f172a;color:#fff;border-radius:14px;padding:13px 15px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(15,23,42,.28);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:none}#toast.error{background:#be123c}
+footer{text-align:center;font-size:12px;color:#94a3b8;padding:0 16px 26px}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+.icon-rec{margin-top:18px;padding-top:16px;border-top:1px solid #f1f5f9}
+.icon-rec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.icon-rec-head .lab{margin:0}
+.icon-rec-head .spacer{flex:1}
+#icon-rec-reason{font-size:12px;color:#0369a1;background:var(--sky-bg);border:1px solid #e0f2fe;border-radius:10px;padding:8px 11px;margin:10px 0}
+#icon-candidates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.icon-cand{border:2px solid var(--line);background:#fff;border-radius:16px;padding:6px;cursor:pointer;display:grid;gap:5px;justify-items:center;font-family:inherit}
+.icon-cand img,.icon-cand canvas{width:100%;aspect-ratio:1;border-radius:12px;display:block}
+.icon-cand span{font-size:11px;font-weight:700;color:#475569;line-height:1.2;text-align:center}
+.icon-cand:hover{border-color:#7dd3fc}
+.icon-cand.selected{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.2)}
+.icon-cand.selected span{color:var(--sky)}
+@media(max-width:640px){#icon-candidates{grid-template-columns:repeat(4,1fr);gap:7px}.icon-cand span{font-size:10px}}
+@media(max-width:640px){.grid2,.cards{grid-template-columns:1fr}.pill{display:none}.icon-wrap{flex-direction:column}.inline{flex-direction:column}.inline .btn{width:100%}section{padding:15px}.tabs{top:65px}}
+</style>
+</head>
+<body>
+<header><div class="header-in">
+<div class="logo" aria-hidden="true">📦</div>
+<div><h1>HTML to ZIP 빌더</h1><p class="sub">단일 HTML을 GitHub &amp; Android 빌드 패키지로 변환</p></div>
+<span class="pill">✓ 오프라인 · 로컬 처리</span>
+</div></header>
+
+<main>
+<div class="tabs" role="tablist" aria-label="단계">
+<button class="tab" role="tab" id="tab-upload" aria-selected="true" data-panel="panel-upload" type="button">1. 업로드·설정</button>
+<button class="tab" role="tab" id="tab-preview" aria-selected="false" data-panel="panel-preview" type="button">2. 미리보기</button>
+<button class="tab" role="tab" id="tab-export" aria-selected="false" data-panel="panel-export" type="button">3. 내보내기</button>
+</div>
+
+<div class="panel active" id="panel-upload" role="tabpanel">
+<section>
+<div class="row-between"><h2><span class="num">1</span>단일 HTML 파일 업로드</h2>
+<button id="btn-sample" class="btn link" type="button">✨ 샘플로 테스트</button></div>
+<div id="drop-zone" tabindex="0" role="button" aria-label="HTML 파일 선택">
+<input type="file" id="file-input" accept=".html,.htm,text/html" hidden>
+<div id="upload-prompt">
+<div class="drop-icon" aria-hidden="true">⬆️</div>
+<p class="drop-title">클릭하거나 HTML 파일을 여기로 드래그하세요</p>
+<p class="hint">.html / .htm · 최대 30MB · 서버로 전송되지 않습니다</p>
+</div>
+<div id="file-info">
+<div class="file-ic" aria-hidden="true">📄</div>
+<div style="min-width:0"><p id="file-name">index.html</p><p id="file-size">0 KB</p><p id="file-meta"></p></div>
+<button id="btn-remove-file" type="button">제거</button>
+</div>
+</div>
+</section>
+
+<section>
+<h2><span class="num">2</span>프로젝트 기본 설정</h2>
+<div class="grid2">
+<div>
+<label class="lab" for="app-name">앱 / 프로젝트 이름</label>
+<input type="text" id="app-name" value="MyWebApp" maxlength="50" placeholder="예: MyAwesomeApp" autocomplete="off">
+<p class="hint">앱 이름과 ZIP 파일명으로 사용됩니다.</p>
+</div>
+<div>
+<label class="lab" for="package-id">안드로이드 패키지 ID (App ID)</label>
+<input type="text" id="package-id" value="com.example.mywebapp" placeholder="예: com.yourname.app" autocomplete="off" autocapitalize="none" spellcheck="false">
+<p class="hint">소문자·숫자·밑줄, 점으로 구분, 각 구간은 영문자로 시작</p>
+<p class="err" id="package-error" role="alert"></p>
+</div>
+</div>
+
+<div class="icon-wrap">
+<div>
+<div id="icon-preview-box"><span id="icon-preview-text">MY</span><img id="icon-preview-img" alt="앱 아이콘 미리보기"></div>
+<button id="btn-reset-icon" type="button">기본값으로 복원</button>
+</div>
+<div class="icon-controls">
+<label class="lab" style="margin:0">앱 아이콘 설정 (선택 사항)</label>
+<div class="inline">
+<label class="btn secondary small" for="icon-file-input" style="cursor:pointer">🖼️ 사진 업로드</label>
+<input type="file" id="icon-file-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
+<span class="hint" style="align-self:center">어떤 형식이든 512×512 PNG로 변환됩니다</span>
+</div>
+<div class="inline">
+<input type="text" id="icon-search-input" placeholder="아이콘 검색어 (예: rocket app icon)" autocomplete="off">
+<button id="btn-search-icon" class="btn secondary small" type="button">🔎 인터넷 검색</button>
+</div>
+<div class="inline">
+<input type="url" id="icon-url-input" placeholder="또는 이미지 주소(URL) 붙여넣기 (https://...)" autocomplete="off" autocapitalize="none">
+<button id="btn-apply-icon-url" class="btn small" type="button">URL 적용</button>
+</div>
+</div>
+</div>
+
+<div class="icon-rec">
+<div class="icon-rec-head">
+<label class="lab">✨ 아이콘 자동생성 · 추천</label>
+<span class="spacer"></span>
+<label class="toggle"><input type="checkbox" id="icon-auto-apply" checked> 추천 1순위 자동 적용</label>
+<button id="btn-icon-regenerate" class="btn secondary small" type="button">↻ 다른 스타일</button>
+</div>
+<p id="icon-rec-reason">앱 이름 속 단어·색상·분위기를 먼저 분석해 어울리는 디자인을 추천하고 있어요.</p>
+<div id="icon-candidates" aria-label="추천 아이콘 후보"></div>
+<p class="hint" style="margin-top:9px">앱 이름을 바꾸면 이름에 맞는 후보로 다시 추천합니다. 후보를 누르면 바로 적용되고, 직접 업로드하거나 고른 아이콘은 덮어쓰지 않습니다.</p>
+</div>
+</section>
+</div>
+
+<div class="panel" id="panel-preview" role="tabpanel">
+<section>
+<h2><span class="num">▶</span>미리보기</h2>
+<div class="toolbar">
+<button id="btn-preview-run" class="btn" type="button">▶ 미리보기 실행</button>
+<label class="toggle"><input type="checkbox" id="preview-storage"> 저장소 허용 <span class="hint">(신뢰하는 파일만)</span></label>
+</div>
+<p class="hint" style="margin-bottom:12px">업로드한 HTML을 격리된 화면에서 실행합니다. 외부 CDN을 쓰는 앱은 인터넷이 필요합니다. localStorage를 쓰는 앱은 위 토글을 켜세요.</p>
+<div id="preview-empty">먼저 HTML 파일을 업로드하거나 샘플로 테스트하세요.</div>
+<iframe id="preview-frame" title="앱 미리보기" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+</section>
+</div>
+
+<div class="panel" id="panel-export" role="tabpanel">
+<section>
+<h2><span class="num">3</span>빌드 &amp; ZIP 다운로드</h2>
+<div class="cards">
+<div class="card">
+<div><h3>🐙 GitHub Pages용</h3><p>저장소에 올려 바로 배포</p></div>
+<ul>
+<li><code>index.html</code> (아이콘·manifest 자동 연결)</li>
+<li><code>icon.png</code>, <code>manifest.json</code></li>
+<li><code>.github/workflows/deploy.yml</code></li>
+<li><code>.nojekyll</code>, <code>README.md</code></li>
+</ul>
+<button id="btn-build-github" class="btn" type="button" disabled>⬇ GitHub용 ZIP 다운로드</button>
+</div>
+<div class="card android">
+<div><h3>📱 안드로이드 빌드용</h3><p>Capacitor &amp; Cordova 호환</p></div>
+<ul>
+<li><code>www/index.html</code>, <code>www/manifest.json</code></li>
+<li><code>package.json</code>, <code>capacitor.config.json</code></li>
+<li><code>config.xml</code>, 512 PNG 아이콘, 빌드 가이드</li>
+</ul>
+<button id="btn-build-android" class="btn" type="button" disabled>⬇ 안드로이드용 ZIP 다운로드</button>
+</div>
+</div>
+<p class="hint" style="margin-top:12px">ZIP 생성까지 전부 이 기기 안에서 처리됩니다. 인터넷 없이도 동작합니다.</p>
+</section>
+</div>
+</main>
+<footer>모든 파일 변환은 사용자의 브라우저 내에서 처리됩니다.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/*PURE-START*/
+const $ = id => document.getElementById(id);
+function formatBytes(bytes){
+  if(!Number.isFinite(bytes) || bytes < 0) return '0 B';
+  if(bytes === 0) return '0 B';
+  const sizes = ['B','KB','MB','GB'];
+  const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return (bytes / Math.pow(1024, i)).toFixed(i ? 2 : 0).replace(/\.?0+$/,'') + ' ' + sizes[i];
+}
+function cleanAppName(v){ return String(v || '').replace(/\s+/g,' ').trim().slice(0,50) || 'MyWebApp'; }
+function safeZipName(appName, fileName){
+  let raw = cleanAppName(appName);
+  if(raw === 'MyWebApp' && fileName) raw = String(fileName).replace(/\.(html|htm)$/i,'');
+  let s = raw.replace(/[^\p{L}\p{N}._-]+/gu,'_')
+             .replace(/^[._-]+|[._-]+$/g,'').slice(0,60).replace(/[._-]+$/,'');
+  if(!s) s = 'MyWebApp';
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(s)) s += '_app';
+  return s;
+}
+function autoPackageId(baseName){
+  let seg = String(baseName || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);
+  if(!seg) seg = 'mywebapp';
+  if(!/^[a-z]/.test(seg)) seg = 'app' + seg;
+  return 'com.example.' + seg;
+}
+const JAVA_KEYWORDS = new Set(['abstract','assert','boolean','break','byte','case','catch','char','class','const','continue','default','do','double','else','enum','extends','final','finally','float','for','goto','if','implements','import','instanceof','int','interface','long','native','new','package','private','protected','public','return','short','static','super','switch','synchronized','this','throw','throws','transient','try','void','volatile','while','true','false','null','var','record','sealed','permits','yield']);
+function validatePackageId(v){
+  const s = String(v || '').trim();
+  if(!s) return '패키지 ID를 입력하세요.';
+  if(s.length > 255) return '패키지 ID가 너무 깁니다.';
+  if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(s))
+    return '형식이 올바르지 않습니다. 예: com.yourname.app (소문자, 각 구간은 영문자로 시작)';
+  if(s.split('.').some(p => JAVA_KEYWORDS.has(p))) return '예약어는 패키지 구간으로 쓸 수 없습니다.';
+  return '';
+}
+function npmNameFrom(appName, packageId){
+  let s = String(appName || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^a-z0-9-_]+/g,'-').replace(/^[-_]+|[-_]+$/g,'').slice(0,60);
+  if(!/^[a-z]/.test(s)){
+    const last = String(packageId || '').split('.').pop() || '';
+    s = /^[a-z]/.test(last) ? last : 'my-web-app';
+  }
+  return s;
+}
+function escapeXml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function prepareIndexHtml(html, appName){
+  const name = escapeXml(cleanAppName(appName));
+  let out = String(html || '');
+  if(out.includes('data-zip-builder="1"')) return out;
+  const headEnd = out.search(/<\/head\s*>/i);
+  const headPart = headEnd >= 0 ? out.slice(0, headEnd) : out.slice(0, 200000);
+  const has = re => re.test(headPart);
+  let inject = '<!-- data-zip-builder="1" -->';
+  if(!has(/<meta[^>]+charset/i)) inject += '<meta charset="UTF-8">';
+  if(!has(/<meta[^>]+name=["']viewport["']/i)) inject += '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
+  if(!has(/<title[\s>]/i)) inject += '<title>' + name + '</title>';
+  if(!has(/<link[^>]+rel=["'][^"']*icon/i)) inject += '<link rel="icon" type="image/png" href="icon.png">';
+  if(!has(/<link[^>]+rel=["']manifest["']/i)) inject += '<link rel="manifest" href="manifest.json">';
+  if(!has(/<meta[^>]+name=["']theme-color["']/i)) inject += '<meta name="theme-color" content="#0284c7">';
+  if(headEnd >= 0) return out.slice(0, headEnd) + inject + out.slice(headEnd);
+  const headTag = headPart.match(/<head[^>]*>/i);
+  if(headTag) return out.replace(headTag[0], headTag[0] + inject);
+  const htmlTag = headPart.match(/<html[^>]*>/i);
+  if(htmlTag) return out.replace(htmlTag[0], htmlTag[0] + '<head>' + inject + '</head>');
+  return '<!DOCTYPE html>\n<html lang="ko"><head>' + inject + '</head><body>\n' + out + '\n</body></html>';
+}
+function manifestJson(appName){
+  const name = cleanAppName(appName);
+  return JSON.stringify({
+    name, short_name: name.slice(0,30), id: './index.html', start_url: './index.html', scope: './',
+    display: 'standalone', background_color: '#ffffff', theme_color: '#0284c7',
+    icons: [{ src: 'icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }]
+  }, null, 2);
+}
+/*ZIP-START*/
+const CRC_TABLES = (() => {
+  const tables = [new Uint32Array(256)];
+  for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tables[0][n] = c >>> 0; }
+  for(let k = 1; k < 8; k++){
+    tables.push(new Uint32Array(256));
+    for(let n = 0; n < 256; n++) tables[k][n] = (tables[k-1][n] >>> 8) ^ tables[0][tables[k-1][n] & 0xFF];
+  }
+  return tables;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF, i = 0;
+  const len = bytes.length, T = CRC_TABLES;
+  while(i + 8 <= len){
+    const x = c ^ (bytes[i] | (bytes[i+1] << 8) | (bytes[i+2] << 16) | (bytes[i+3] << 24));
+    c = T[7][x & 0xFF] ^ T[6][(x >>> 8) & 0xFF] ^ T[5][(x >>> 16) & 0xFF] ^ T[4][(x >>> 24) & 0xFF] ^
+        T[3][bytes[i+4]] ^ T[2][bytes[i+5]] ^ T[1][bytes[i+6]] ^ T[0][bytes[i+7]];
+    i += 8;
+  }
+  while(i < len) c = T[0][(c ^ bytes[i++]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function deflateRaw(bytes){
+  try{
+    if(typeof CompressionStream === 'undefined' || typeof Response === 'undefined') return null;
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const out = new Uint8Array(await new Response(stream).arrayBuffer());
+    return out.length < bytes.length ? out : null;
+  }catch(e){ return null; }
+}
+async function makeZip(files){
+  // files: [{name, data:Uint8Array, compress:boolean}] -> Blob (ZIP, UTF-8 names)
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((Math.max(1980, Math.min(2107, now.getFullYear())) - 1980) << 9) |
+                   ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  const chunks = [], central = [];
+  let offset = 0;
+  for(const f of files){
+    const nameBytes = enc.encode(f.name);
+    const data = f.data;
+    if(data.length > 0xFFFFFFFF) throw new Error('파일이 너무 큽니다.');
+    let method = 0, stored = data;
+    if(f.compress && data.length > 1024){
+      const deflated = await deflateRaw(data);
+      if(deflated){ method = 8; stored = deflated; }
+    }
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); local.setUint16(8, method, true);
+    local.setUint16(10, dosTime, true); local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true); local.setUint32(18, stored.length, true);
+    local.setUint32(22, data.length, true); local.setUint16(26, nameBytes.length, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, stored);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true); cen.setUint16(10, method, true);
+    cen.setUint16(12, dosTime, true); cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, stored.length, true);
+    cen.setUint32(24, data.length, true); cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + stored.length;
+  }
+  let cdSize = 0; for(const c of central) cdSize += c.length;
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+/*ZIP-END*/
+
+// ---------- Icon auto-generation / recommendation (pure) ----------
+const ICON_PALETTES = [
+  ['#0ea5e9','#2563eb'],['#8b5cf6','#ec4899'],['#10b981','#059669'],['#f59e0b','#ef4444'],
+  ['#f43f5e','#fb923c'],['#06b6d4','#0891b2'],['#6366f1','#0ea5e9'],['#84cc16','#16a34a'],
+  ['#eab308','#f97316'],['#14b8a6','#0d9488'],['#a855f7','#6366f1'],['#334155','#0f172a']
+];
+const ICON_CATEGORIES = [
+  {label:'게임',glyph:'🎮',palette:1,keys:['게임','game','플레이어','레벨','점수','퀴즈게임','퍼즐']},
+  {label:'음식',glyph:'🍔',palette:3,keys:['맛집','배달','레시피','요리','음식','카페','커피','restaurant','recipe','food']},
+  {label:'쇼핑',glyph:'🛒',palette:4,keys:['쇼핑','스토어','마켓','장바구니','상품','shop','store','market','mall']},
+  {label:'음악',glyph:'🎵',palette:10,keys:['음악','노래','플레이리스트','music','song','playlist']},
+  {label:'사진',glyph:'📷',palette:5,keys:['사진','카메라','포토','갤러리','photo','camera','gallery']},
+  {label:'채팅',glyph:'💬',palette:0,keys:['채팅','메신저','메시지','대화방','chat','messenger']},
+  {label:'일정',glyph:'📅',palette:6,keys:['일정','캘린더','스케줄','calendar','schedule']},
+  {label:'메모·할일',glyph:'✅',palette:2,keys:['할일','할 일','메모','노트','투두','체크리스트','todo','memo','note']},
+  {label:'날씨',glyph:'🌤️',palette:0,keys:['날씨','기상','weather','미세먼지']},
+  {label:'여행·지도',glyph:'🗺️',palette:9,keys:['여행','지도','항공','호텔','내비','travel','trip','hotel']},
+  {label:'금융',glyph:'💰',palette:7,keys:['가계부','금융','은행','주식','투자','돈관리','finance','bank','stock']},
+  {label:'건강·운동',glyph:'💪',palette:2,keys:['운동','헬스','건강','다이어트','요가','러닝','fitness','workout']},
+  {label:'교육',glyph:'📚',palette:6,keys:['공부','학습','교육','단어장','단어','study','learn','education']},
+  {label:'뉴스',glyph:'📰',palette:11,keys:['뉴스','기사','news','헤드라인']},
+  {label:'영상',glyph:'🎬',palette:1,keys:['영상','동영상','영화','비디오','video','movie']},
+  {label:'건축·인테리어',glyph:'🏠',palette:9,keys:['건축','인테리어','도면','평면도','설계','주택','interior','architecture']},
+  {label:'계산기',glyph:'🧮',palette:5,keys:['계산기','계산','calculator','환율']},
+  {label:'번역',glyph:'🌐',palette:6,keys:['번역','사전','translate','dictionary']},
+  {label:'AI',glyph:'🤖',palette:10,keys:['인공지능','챗봇','chatgpt','ai앱','ai 앱','ai챗','생성형']},
+  {label:'파일·문서',glyph:'📁',palette:8,keys:['파일','문서','드라이브','file','document','pdf변환']},
+  {label:'보안',glyph:'🔒',palette:11,keys:['보안','비밀번호','잠금','security','password']},
+  {label:'그림·디자인',glyph:'🎨',palette:4,keys:['그림','드로잉','디자인','drawing','design']},
+  {label:'반려동물',glyph:'🐶',palette:8,keys:['반려동물','강아지','고양이','pet','dog','cat']},
+  {label:'스포츠',glyph:'⚽',palette:7,keys:['축구','야구','농구','스포츠','sport','soccer']},
+  {label:'뷰티',glyph:'💄',palette:4,keys:['뷰티','화장품','메이크업','beauty','makeup']},
+  {label:'패션',glyph:'👕',palette:1,keys:['패션','의류','fashion','clothes']},
+  {label:'자동차',glyph:'🚗',palette:11,keys:['자동차','운전','주차','parking']},
+  {label:'독서',glyph:'📖',palette:3,keys:['독서','소설','전자책','reading','ebook']}
+];
+function hashString(str){
+  let h = 2166136261;
+  for(const ch of String(str)){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function hexToHsl(hex){
+  let h = String(hex).replace('#','');
+  if(h.length === 3) h = [...h].map(c => c + c).join('');
+  const r = parseInt(h.slice(0,2),16)/255, g = parseInt(h.slice(2,4),16)/255, b = parseInt(h.slice(4,6),16)/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b), l = (max + min) / 2;
+  if(max === min) return [0, 0, l];
+  const d = max - min, s = l > .5 ? d / (2 - max - min) : d / (max + min);
+  let hue = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [hue * 60, s, l];
+}
+function hslToHex(h, s, l){
+  h = ((h % 360) + 360) % 360 / 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+  const f = n => {
+    const k = (n + h * 12) % 12;
+    const a = s * Math.min(l, 1 - l);
+    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+      .toString(16).padStart(2, '0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+}
+function shadeHex(hex, dLight, dSat){
+  const [h, s, l] = hexToHsl(hex);
+  return hslToHex(h, s + (dSat || 0), l + dLight);
+}
+function paletteFromHex(hex){
+  const [h, s, l] = hexToHsl(hex);
+  const sat = Math.max(.45, Math.min(.9, s || .6));
+  return [hslToHex(h, sat, Math.max(.32, Math.min(.58, l))),
+          hslToHex(h + 28, sat, Math.max(.24, Math.min(.46, l - .12)))];
+}
+function stripTags(html){
+  return String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
+    .replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'")
+    .replace(/\s+/g, ' ').trim();
+}
+function metaContent(html, name){
+  const re = new RegExp('<meta[^>]+(?:name|property)=["\']' + name + '["\'][^>]*>', 'i');
+  const tag = (String(html).slice(0, 200000).match(re) || [])[0] || '';
+  return (tag.match(/content=["']([^"']*)["']/i) || [])[1] || '';
+}
+function extractIconSignals(html){
+  const src = String(html || '');
+  const title = stripTags((src.slice(0, 200000).match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+  const meta = [metaContent(src,'description'), metaContent(src,'keywords'),
+                metaContent(src,'og:description'), metaContent(src,'og:title')].join(' ');
+  const themeRaw = metaContent(src,'theme-color').trim();
+  const themeColor = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(themeRaw) ? themeRaw : '';
+  const headings = [...src.slice(0, 200000).matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)]
+    .slice(0, 12).map(m => stripTags(m[1])).join(' ');
+  const body = stripTags(src.slice(0, 150000)).slice(0, 12000);
+  const counts = new Map();
+  for(const m of src.slice(0, 300000).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)){
+    let hex = m[1].toLowerCase();
+    if(hex.length === 3) hex = [...hex].map(c => c + c).join('');
+    hex = '#' + hex;
+    const [, s, l] = hexToHsl(hex);
+    if(s < .28 || l < .14 || l > .86) continue;
+    counts.set(hex, (counts.get(hex) || 0) + 1);
+  }
+  const colors = [...counts.entries()].sort((a,b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
+  return { title, meta, headings, body, themeColor, colors };
+}
+function detectIconCategory(appName, signals){
+  const sig = signals || {};
+  const fields = [[appName, 6], [sig.title, 5], [sig.meta, 3], [sig.headings, 2], [sig.body, 1]]
+    .map(([t, w]) => [String(t || '').toLowerCase(), w]);
+  let best = null;
+  for(const cat of ICON_CATEGORIES){
+    let score = 0; const matched = [];
+    for(const key of cat.keys){
+      let hit = false;
+      for(const [text, w] of fields) if(text.includes(key)){ score += w; hit = true; }
+      if(hit) matched.push(key);
+    }
+    if(!best || score > best.score) best = { category: cat, score, matched };
+  }
+  if(!best || best.score === 0)
+    return { category: { label:'일반 앱', glyph:'🚀', palette:0 }, score:0, matched:[] };
+  return best;
+}
+// ---------- App-name design analysis ----------
+// The name is read first: concept words (맛집+지도), color words (블루),
+// mood words (빠른/프로/키즈) and token initials all shape the design.
+const NAME_EXTRA_CONCEPTS = [
+  {label:'편집',glyph:'✂️',palette:1,keys:['편집','에디터','editor','보정','필터','filter']},
+  {label:'기록',glyph:'📝',palette:2,keys:['기록','다이어리','diary','트래커','tracker','로그']},
+  {label:'관리',glyph:'⚙️',palette:11,keys:['관리','매니저','manager','admin']},
+  {label:'찾기·검색',glyph:'🔎',palette:0,keys:['찾기','검색','search','finder']},
+  {label:'알림',glyph:'🔔',palette:8,keys:['알림','리마인더','reminder','alert']},
+  {label:'예약·티켓',glyph:'🎟️',palette:4,keys:['예약','티켓','booking','ticket']},
+  {label:'배달',glyph:'🛵',palette:3,keys:['배달','딜리버리','delivery']},
+  {label:'택배·배송',glyph:'📦',palette:8,keys:['택배','배송','parcel']},
+  {label:'커피',glyph:'☕',palette:3,keys:['커피','coffee']},
+  {label:'고양이',glyph:'🐱',palette:4,keys:['고양이','냥이','cat']},
+  {label:'강아지',glyph:'🐶',palette:8,keys:['강아지','멍멍','dog','puppy']},
+  {label:'꽃',glyph:'🌸',palette:4,keys:['꽃집','벚꽃','플라워','flower']},
+  {label:'나무·숲',glyph:'🌳',palette:7,keys:['나무','숲속','forest','tree','공원']},
+  {label:'별빛',glyph:'⭐',palette:8,keys:['별빛','스타','star']},
+  {label:'달빛',glyph:'🌙',palette:10,keys:['달빛','moon']},
+  {label:'태양',glyph:'☀️',palette:8,keys:['태양','썬샤인','sunny']},
+  {label:'구름',glyph:'☁️',palette:0,keys:['구름','cloud']},
+  {label:'바다',glyph:'🌊',palette:5,keys:['바다','오션','ocean']},
+  {label:'캠핑',glyph:'⛺',palette:7,keys:['캠핑','camping','텐트','등산','낚시','fishing']},
+  {label:'자전거',glyph:'🚲',palette:2,keys:['자전거','바이크','bike','bicycle']},
+  {label:'비행기',glyph:'✈️',palette:0,keys:['비행기','항공권','flight','plane']},
+  {label:'기차',glyph:'🚆',palette:6,keys:['기차','열차','train']},
+  {label:'버스',glyph:'🚌',palette:8,keys:['버스','bus']},
+  {label:'학교',glyph:'🏫',palette:6,keys:['학교','학원','school']},
+  {label:'병원',glyph:'🏥',palette:5,keys:['병원','의원','hospital']},
+  {label:'약국',glyph:'💊',palette:2,keys:['약국','영양제','pharmacy']},
+  {label:'카드·페이',glyph:'💳',palette:6,keys:['카드','card','페이','payment']},
+  {label:'차트·통계',glyph:'📈',palette:2,keys:['차트','그래프','통계','chart','graph']},
+  {label:'글쓰기',glyph:'✏️',palette:8,keys:['연필','글쓰기','작문','pencil']},
+  {label:'서점',glyph:'📚',palette:3,keys:['서점','책방','bookstore']},
+  {label:'영어',glyph:'🔤',palette:6,keys:['영어','english']},
+  {label:'수학',glyph:'🧮',palette:5,keys:['수학','math']},
+  {label:'과학',glyph:'🔬',palette:9,keys:['과학','실험','science']},
+  {label:'코딩',glyph:'💻',palette:11,keys:['코딩','개발자','프로그래밍','coding','developer']},
+  {label:'가구',glyph:'🪑',palette:9,keys:['가구','furniture']},
+  {label:'청소·정리',glyph:'🧹',palette:5,keys:['청소','정리','cleaning']},
+  {label:'요리',glyph:'🍳',palette:3,keys:['요리','셰프','chef','cook']},
+  {label:'선물',glyph:'🎁',palette:4,keys:['선물','gift','present']},
+  {label:'열쇠',glyph:'🔑',palette:8,keys:['열쇠']},
+  {label:'시계·알람',glyph:'⏰',palette:4,keys:['시계','알람','타이머','clock','alarm','timer']},
+  {label:'위치·장소',glyph:'📍',palette:4,keys:['위치','장소','플레이스','location','place']},
+  {label:'전화',glyph:'📞',palette:2,keys:['전화','phone','call']},
+  {label:'메일',glyph:'✉️',palette:0,keys:['이메일','메일','email','mail']},
+  {label:'사랑·데이트',glyph:'❤️',palette:4,keys:['하트','사랑','연애','데이트','love','heart']},
+  {label:'로켓',glyph:'🚀',palette:1,keys:['로켓','런칭','rocket','launch']},
+  {label:'지구·글로벌',glyph:'🌍',palette:5,keys:['지구','월드','글로벌','world','global']},
+  {label:'아이디어',glyph:'💡',palette:8,keys:['아이디어','전구','idea']},
+  {label:'요가·명상',glyph:'🧘',palette:9,keys:['요가','명상','yoga','meditation']},
+  {label:'수면',glyph:'😴',palette:10,keys:['수면','슬립','sleep']},
+  {label:'헤어·미용',glyph:'💇',palette:4,keys:['헤어','미용실','살롱','hair','salon']},
+  {label:'신발',glyph:'👟',palette:1,keys:['신발','슈즈','shoes','sneakers']},
+  {label:'가방',glyph:'🎒',palette:3,keys:['가방','백팩','bag']},
+  {label:'우산',glyph:'☂️',palette:6,keys:['우산','umbrella']},
+  {label:'안경',glyph:'👓',palette:11,keys:['안경','glasses']},
+  {label:'과일',glyph:'🍎',palette:7,keys:['과일','사과','fruit']},
+  {label:'케이크·디저트',glyph:'🍰',palette:4,keys:['케이크','디저트','베이커리','빵집','cake','dessert','bakery']},
+  {label:'피자',glyph:'🍕',palette:3,keys:['피자','pizza']},
+  {label:'치킨',glyph:'🍗',palette:8,keys:['치킨','chicken']},
+  {label:'맥주',glyph:'🍺',palette:8,keys:['맥주','beer','호프']},
+  {label:'와인',glyph:'🍷',palette:1,keys:['와인','wine']},
+  {label:'샐러드·비건',glyph:'🥦',palette:7,keys:['채소','야채','샐러드','비건','salad','vegan']},
+  {label:'물고기',glyph:'🐠',palette:5,keys:['물고기','아쿠아','fish','aqua']},
+  {label:'나비',glyph:'🦋',palette:10,keys:['나비','butterfly']},
+  {label:'집·홈',glyph:'🏠',palette:9,keys:['우리집','마이홈','하우스','house','home','원룸','투룸','부동산']},
+  {label:'저축·예산',glyph:'🐷',palette:4,keys:['저축','예산','용돈','월급','saving','budget']},
+  {label:'퍼즐',glyph:'🧩',palette:1,keys:['퍼즐','puzzle']},
+  {label:'보드게임',glyph:'🎲',palette:10,keys:['보드게임','주사위','dice']},
+  {label:'기타·악기',glyph:'🎸',palette:10,keys:['기타','피아노','guitar','piano']},
+  {label:'노래방',glyph:'🎤',palette:1,keys:['노래방','마이크']},
+  {label:'셀카',glyph:'🤳',palette:4,keys:['셀카','selfie']},
+  {label:'숏폼',glyph:'📱',palette:1,keys:['숏폼','릴스','쇼츠','shorts','reels']},
+  {label:'할인·쿠폰',glyph:'🏷️',palette:4,keys:['할인','쿠폰','세일','coupon','sale']},
+  {label:'자격증·시험',glyph:'🎓',palette:6,keys:['자격증','시험','수능','입시','exam']},
+  {label:'업무',glyph:'💼',palette:11,keys:['업무','직장','회사생활','office','work']},
+  {label:'블루투스',glyph:'📶',palette:0,keys:['블루투스','bluetooth']}
+];
+const NAME_CONCEPT_KEYS = [...NAME_EXTRA_CONCEPTS, ...ICON_CATEGORIES]
+  .flatMap(cat => cat.keys.map(key => ({ key: key.replace(/\s+/g,'').toLowerCase(), label: cat.label, glyph: cat.glyph, palette: cat.palette })))
+  .sort((a, b) => b.key.length - a.key.length);
+const NAME_STOPWORDS = ['프로그램','아이디','홈페이지','집중','불편','물건','별도','카테고리','business','category','keyboard','device'];
+const NAME_COLORS = [
+  ['하늘','하늘색','#0ea5e9'],['스카이','스카이','#0ea5e9'],['sky','스카이','#0ea5e9'],
+  ['블루','블루','#2563eb'],['파랑','파랑','#2563eb'],['파란','파란','#2563eb'],['blue','블루','#2563eb'],
+  ['네이비','네이비','#1e3a8a'],['navy','네이비','#1e3a8a'],
+  ['레드','레드','#dc2626'],['빨강','빨강','#dc2626'],['빨간','빨간','#dc2626'],['red','레드','#dc2626'],
+  ['코랄','코랄','#fb7185'],['coral','코랄','#fb7185'],
+  ['핑크','핑크','#ec4899'],['분홍','분홍','#ec4899'],['pink','핑크','#ec4899'],
+  ['퍼플','퍼플','#9333ea'],['보라','보라','#9333ea'],['purple','퍼플','#9333ea'],
+  ['라벤더','라벤더','#a78bfa'],['lavender','라벤더','#a78bfa'],
+  ['그린','그린','#16a34a'],['초록','초록','#16a34a'],['green','그린','#16a34a'],
+  ['민트','민트','#14b8a6'],['mint','민트','#14b8a6'],
+  ['옐로','옐로','#eab308'],['노랑','노랑','#eab308'],['노란','노란','#eab308'],['yellow','옐로','#eab308'],
+  ['오렌지','오렌지','#f97316'],['주황','주황','#f97316'],['orange','오렌지','#f97316'],
+  ['브라운','브라운','#92400e'],['갈색','갈색','#92400e'],['brown','브라운','#92400e'],
+  ['블랙','블랙','#111827'],['검정','검정','#111827'],['검은','검은','#111827'],['black','블랙','#111827'],
+  ['화이트','화이트','#f8fafc'],['흰색','흰색','#f8fafc'],['white','화이트','#f8fafc'],
+  ['골드','골드','#d4af37'],['황금','황금','#d4af37'],['gold','골드','#d4af37'],
+  ['실버','실버','#94a3b8'],['은색','은색','#94a3b8'],['silver','실버','#94a3b8']
+].map(([word, label, hex]) => ({ word, label, hex }));
+const NAME_MOODS = [
+  {id:'fast',label:'빠른',accent:'⚡',keys:['빠른','퀵','스피드','터보','fast','quick','turbo']},
+  {id:'easy',label:'쉬운',accent:'✨',keys:['쉬운','간편','이지','심플','easy','simple']},
+  {id:'pro',label:'프로',accent:'💎',keys:['전문가','프리미엄','premium','플러스','plus']},
+  {id:'mini',label:'미니',accent:'',keys:['미니','라이트','가벼운','mini','lite']},
+  {id:'kids',label:'키즈',accent:'🎈',keys:['키즈','어린이','아이들','유아','베이비','kids','baby']},
+  {id:'eco',label:'친환경',accent:'🍃',keys:['친환경','에코','자연','eco']},
+  {id:'night',label:'밤',accent:'🌙',keys:['나이트','다크','밤하늘','미드나잇','night','dark','midnight']},
+  {id:'morning',label:'아침',accent:'☀️',keys:['모닝','아침','새벽','선라이즈','morning','sunrise']},
+  {id:'smart',label:'스마트',accent:'✨',keys:['스마트','지능형','smart']},
+  {id:'cute',label:'귀여운',accent:'🎀',keys:['귀여운','큐트','러블리','포근','cute','lovely']},
+  {id:'luxury',label:'럭셔리',accent:'👑',keys:['럭셔리','로얄','클래식','luxury','royal','classic']}
+];
+function parseAppName(appName){
+  const name = cleanAppName(appName);
+  const core = name.replace(/(앱|어플)$/, '').length >= 2 ? name.replace(/(앱|어플)$/, '') : name;
+  let tokens = core
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/[^0-9A-Za-z가-힣]+/).filter(Boolean);
+  if(tokens.length > 1) tokens = tokens.filter(t => !/^(app|앱|어플|the)$/i.test(t));
+  if(!tokens.length) tokens = [core];
+  const joined = tokens.join('').toLowerCase();
+  // concept segmentation: longest dictionary word at each position
+  const concepts = [];
+  let i = 0;
+  while(i < joined.length){
+    const stop = NAME_STOPWORDS.find(w => joined.startsWith(w, i));
+    if(stop){ i += stop.length; continue; }
+    const hit = NAME_CONCEPT_KEYS.find(e => e.key.length >= 2 && joined.startsWith(e.key, i));
+    if(hit){
+      if(!concepts.some(c => c.label === hit.label))
+        concepts.push({ label: hit.label, glyph: hit.glyph, palette: hit.palette, matched: hit.key });
+      i += hit.key.length;
+    }else i++;
+  }
+  // color word: earliest in the name wins
+  let color = null;
+  for(const c of NAME_COLORS){
+    const at = joined.indexOf(c.word);
+    if(at >= 0 && (!color || at < color.at || (at === color.at && c.word.length > color.word.length)))
+      color = { ...c, at };
+  }
+  // mood word (프로그램의 '프로', 아이디의 '아이' 같은 오탐 제외)
+  const moodText = joined.replace(/프로그램/g, '').replace(/아이디/g, '');
+  let mood = null;
+  for(const m of NAME_MOODS) for(const key of m.keys){
+    const at = moodText.indexOf(key);
+    if(at >= 0 && (!mood || at < mood.at)) mood = { ...m, matched: key, at };
+  }
+  if(!mood && (tokens.some(t => /^pro$/i.test(t)) || /(^|[^가-힣])프로/.test(moodText) || moodText.endsWith('프로')))
+    mood = { id:'pro', label:'프로', accent:'💎', matched:'프로', at: moodText.indexOf('프로') };
+  let initials;
+  if(tokens.length >= 2) initials = tokens.slice(0,2).map(t => [...t][0]).join('');
+  else if(concepts.length >= 2) initials = concepts.slice(0,2).map(c => [...c.matched][0]).join('');
+  else initials = [...tokens[0]].slice(0,2).join('');
+  return { name, tokens, joined, concepts, color, mood, initials: initials.toUpperCase() };
+}
+function nameInitials(appName){ return parseAppName(appName).initials; }
+function analyzeHtml(html, signals){
+  const src = String(html || '');
+  const scan = src.slice(0, 3000000);
+  let ext = 0;
+  for(const _ of scan.matchAll(/(?:src|href)\s*=\s*["']https?:\/\//gi)) ext++;
+  const title = (signals && signals.title) ||
+    stripTags((src.slice(0, 200000).match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || '');
+  const parts = [];
+  if(title) parts.push('제목: ' + title.slice(0, 60));
+  parts.push(ext
+    ? '외부 리소스 ' + ext + (src.length > scan.length ? '개 이상' : '개') + ' (미리보기·실행 시 인터넷 필요)'
+    : '외부 리소스 없음 (오프라인 실행 가능)');
+  return parts.join(' · ');
+}
+function buildIconSpecs(appName, signals, seed){
+  const parse = parseAppName(appName);
+  const det = detectIconCategory(appName, signals);
+  const primary = parse.concepts[0] ||
+    { label: det.category.label, glyph: det.category.glyph, palette: det.category.palette, matched: '' };
+  const secondary = parse.concepts[1] || null;
+  const hasConcept = parse.concepts.length > 0 || det.matched.length > 0;
+  const extracted = signals && (signals.themeColor || (signals.colors || [])[0]);
+  const offset = (seed || 0) + (hashString(parse.name) % 3);
+  const pal = i => {
+    if(parse.color){
+      if(parse.color.hex === '#111827') return i === 0 ? ['#374151','#030712'] : paletteFromHex(hslToHex(220 + i * 26, .35, .3));
+      if(parse.color.hex === '#f8fafc') return i === 0 ? ['#e2e8f0','#94a3b8'] : ICON_PALETTES[(offset + i) % ICON_PALETTES.length];
+      const [h, s, l] = hexToHsl(parse.color.hex);
+      return paletteFromHex(hslToHex(h + (offset + i) * 24, s, l));
+    }
+    const idx = ((primary.palette + offset + i) % ICON_PALETTES.length + ICON_PALETTES.length) % ICON_PALETTES.length;
+    return ICON_PALETTES[idx];
+  };
+  const mood = parse.mood;
+  const moodSpec = !mood ? { style:'dark', label:'다크', palette:pal(0) }
+    : mood.id === 'night' || mood.id === 'pro' || mood.id === 'smart'
+      ? { style:'dark', label: mood.label + ' 다크', palette: mood.id === 'pro' ? ['#f59e0b','#78350f'] : pal(0) }
+    : mood.id === 'luxury' ? { style:'dark', label:'럭셔리 골드', palette:['#f59e0b','#451a03'] }
+    : mood.id === 'kids' || mood.id === 'cute' ? { style:'pattern', label: mood.label + ' 팝', palette:pal(1) }
+    : mood.id === 'fast' ? { style:'pattern', label:'스피드 패턴', palette:pal(0), patternType:'stripes' }
+    : mood.id === 'mini' ? { style:'ring', label:'미니멀', palette:pal(2) }
+    : mood.id === 'morning' ? { style:'pastel', label:'아침 소프트', palette:['#f59e0b','#f43f5e'] }
+    : mood.id === 'eco' ? { style:'pastel', label:'친환경 소프트', palette:['#22c55e','#15803d'] }
+    : { style:'pastel', label: mood.label + ' 소프트', palette:pal(4) };
+  const common = {
+    glyph: primary.glyph,
+    secondaryGlyph: secondary ? secondary.glyph : '',
+    accentGlyph: mood ? mood.accent : '',
+    initials: parse.initials,
+    useInitials: !hasConcept
+  };
+  const specs = [
+    { ...common, style:'glyph',
+      label: parse.concepts.length ? '이름 맞춤 추천' : det.matched.length ? '내용 맞춤 추천' : '이름 이니셜 추천',
+      palette: pal(0), showSecondary: !!secondary, showAccent: !!mood && !secondary },
+    { ...common, style:'monogram', label:'이름 이니셜', palette: pal(3) },
+    { ...common, style:'pattern', label: secondary ? '컨셉 조합 패턴' : '패턴', palette: pal(1), showSecondary: !!secondary },
+    { ...common, ...moodSpec, showAccent: !!mood },
+    { ...common, style:'ring', label:'미니멀 링', palette: pal(2) },
+    { ...common, style:'pastel', label:'파스텔', palette: pal(4) },
+    { ...common, style:'badge', label: secondary ? '두 컨셉 배지' : '이니셜 배지',
+      palette: pal(5), badgeGlyph: secondary ? secondary.glyph : '' },
+    parse.color
+      ? { ...common, style:'split', label:'이름 색상', palette: pal(0), showSecondary: !!secondary }
+      : extracted
+        ? { ...common, style:'glyph', label:'앱 대표색', palette: paletteFromHex(extracted), showSecondary: !!secondary }
+        : { ...common, style:'split', label:'스플릿', palette: pal(6), showSecondary: !!secondary }
+  ];
+  specs.forEach((sp, i) => sp.seed = (seed || 0) * 8 + i);
+  const parts = [];
+  if(parse.concepts.length)
+    parts.push("이름 '" + parse.name + "'에서 " +
+      parse.concepts.slice(0,3).map(c => "'" + c.matched + "'(" + c.label + ')').join(' + ') + ' 감지');
+  else if(det.matched.length)
+    parts.push("이름에서 컨셉을 찾지 못해 HTML 내용의 '" + det.matched.slice(0,3).join("', '") + "' 키워드로 " + det.category.label + ' 테마 추천');
+  else parts.push("이름 이니셜 '" + parse.initials + "' 중심으로 디자인");
+  if(parse.color) parts.push("'" + parse.color.word + "' 색상 반영");
+  if(mood) parts.push("'" + mood.matched + "' 분위기 반영");
+  if(extracted && !parse.color) parts.push('앱 대표색 ' + extracted + ' 후보 포함');
+  return { specs, category: primary, matched: det.matched, reason: parts.join(' · ') + '.', extractedColor: extracted || '', parse };
+}
+/*PURE-END*/
+
+
+// ---------- State & DOM (cached once) ----------
+const el = {};
+['drop-zone','file-input','upload-prompt','file-info','file-name','file-size','file-meta','btn-remove-file',
+ 'btn-sample','app-name','package-id','package-error','btn-build-github','btn-build-android','icon-file-input',
+ 'icon-preview-text','icon-preview-img','btn-reset-icon','icon-search-input','btn-search-icon','icon-url-input',
+ 'btn-apply-icon-url','icon-auto-apply','btn-icon-regenerate','icon-rec-reason','icon-candidates','toast','preview-frame','preview-empty','btn-preview-run','preview-storage']
+ .forEach(id => el[id] = $(id));
+
+let htmlContent = null, originalFileName = '';
+let customIconBlob = null, iconPreviewUrl = null, defaultIconCache = { key:'', blob:null };
+let fileToken = 0, iconToken = 0, building = false, previewDirty = true;
+let appNameEdited = false, packageEdited = false;
+let iconSource = 'default'; // default | auto | picked | manual
+let iconSignals = null, iconSeed = 0, iconCandidates = [], recommendToken = 0, recommendTimer = 0;
+let selectedCandidateIdx = -1, candidateApplyToken = 0, signalsVersion = 0, lastRecommendationKey = '';
+const MAX_FILE = 30 * 1024 * 1024;
+
+// ---------- Toast (timers never hide a newer toast) ----------
+let toastTimer = 0;
+function showToast(msg, isError){
+  const t = el['toast'];
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ---------- Tabs ----------
+const tabs = [...document.querySelectorAll('.tab')];
+function openTab(panelId){
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.panel === panelId)));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === panelId));
+  if(panelId === 'panel-preview' && previewDirty && htmlContent) runPreview();
+}
+tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.panel)));
+
+// ---------- Validation / button state ----------
+function refreshButtons(){
+  const pkgErr = validatePackageId(el['package-id'].value);
+  el['package-error'].textContent = pkgErr;
+  el['package-error'].classList.toggle('show', !!pkgErr);
+  el['package-id'].classList.toggle('invalid', !!pkgErr);
+  el['btn-build-github'].disabled = building || !htmlContent;
+  el['btn-build-android'].disabled = building || !htmlContent || !!pkgErr;
+}
+function updateInitials(){
+  el['icon-preview-text'].textContent = nameInitials(el['app-name'].value);
+}
+el['app-name'].addEventListener('input', () => { appNameEdited = true; if(!customIconBlob) updateInitials(); scheduleRecommendations(); });
+el['package-id'].addEventListener('input', () => { packageEdited = true; refreshButtons(); });
+
+// ---------- File loading (charset-aware) ----------
+function decodeHtml(buffer){
+  const bytes = new Uint8Array(buffer);
+  if(bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF)
+    return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  if(bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes);
+  if(bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes);
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 2048));
+  const m = head.match(/charset\s*=\s*["']?\s*([\w-]+)/i);
+  let label = m ? m[1].toLowerCase() : 'utf-8';
+  if(label.startsWith('ks_c') || label === 'ksc5601' || label === 'windows-949') label = 'euc-kr';
+  try{
+    const text = new TextDecoder(label).decode(bytes);
+    if(label === 'utf-8' && text.includes('\uFFFD')){
+      const alt = new TextDecoder('euc-kr').decode(bytes);
+      const bad = s => (s.match(/\uFFFD/g) || []).length;
+      if(bad(alt) < bad(text)) return alt;
+    }
+    return text;
+  }catch(e){ return new TextDecoder('utf-8').decode(bytes); }
+}
+function setFileLoaded(name, content, sizeBytes){
+  originalFileName = name; htmlContent = content; previewDirty = true;
+  el['file-name'].textContent = name;
+  el['file-size'].textContent = formatBytes(sizeBytes);
+  el['upload-prompt'].style.display = 'none';
+  el['file-info'].classList.add('show');
+  const base = name.replace(/\.(html|htm)$/i,'').trim();
+  if(base && !appNameEdited){ el['app-name'].value = base.slice(0,50); if(!customIconBlob) updateInitials(); }
+  if(base && !packageEdited) el['package-id'].value = autoPackageId(base);
+  el['preview-empty'].textContent = '▶ 미리보기 실행 버튼을 누르세요.';
+  iconSignals = extractIconSignals(content);
+  signalsVersion++;
+  el['file-meta'].textContent = analyzeHtml(content, iconSignals);
+  if(iconSource === 'picked') iconSource = 'auto';
+  generateRecommendations();
+  refreshButtons();
+  showToast("'" + name + "' 파일이 준비되었습니다.");
+}
+function resetFile(){
+  fileToken++; htmlContent = null; originalFileName = ''; previewDirty = true;
+  el['file-input'].value = '';
+  el['upload-prompt'].style.display = '';
+  el['file-info'].classList.remove('show');
+  const frame = el['preview-frame'];
+  frame.removeAttribute('srcdoc'); frame.classList.remove('show');
+  el['preview-empty'].style.display = '';
+  el['preview-empty'].textContent = '먼저 HTML 파일을 업로드하거나 샘플로 테스트하세요.';
+  iconSignals = null;
+  signalsVersion++;
+  refreshButtons();
+  generateRecommendations();
+}
+async function handleFile(file){
+  if(!file) return;
+  if(!/\.(html|htm)$/i.test(file.name)){ showToast('HTML 파일(.html, .htm)만 업로드할 수 있습니다.', true); return; }
+  if(file.size === 0){ showToast('빈 파일입니다.', true); return; }
+  if(file.size > MAX_FILE){ showToast('파일이 너무 큽니다. 최대 30MB까지 가능합니다.', true); return; }
+  const token = ++fileToken;
+  try{
+    const buffer = await file.arrayBuffer();
+    if(token !== fileToken) return;
+    const text = decodeHtml(buffer);
+    if(!/<\s*(?:!doctype|html|head|body|div|script|section|main|canvas)[\s>]/i.test(text.slice(0, 200000))){
+      showToast('HTML 내용이 아닌 것 같습니다. 파일을 확인하세요.', true); return;
+    }
+    setFileLoaded(file.name, text, file.size);
+  }catch(e){ if(token === fileToken) showToast('파일을 읽는 중 오류가 발생했습니다.', true); }
+}
+el['file-input'].addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+el['drop-zone'].addEventListener('click', e => {
+  if(e.target.closest('#btn-remove-file')) return;
+  el['file-input'].click();
+});
+el['drop-zone'].addEventListener('keydown', e => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el['file-input'].click(); }
+});
+el['btn-remove-file'].addEventListener('click', e => { e.stopPropagation(); resetFile(); });
+
+// Drag & drop: counter prevents flicker, window guard prevents navigating away
+let dragDepth = 0;
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+el['drop-zone'].addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; el['drop-zone'].classList.add('drag'); });
+el['drop-zone'].addEventListener('dragleave', () => { if(--dragDepth <= 0){ dragDepth = 0; el['drop-zone'].classList.remove('drag'); } });
+el['drop-zone'].addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; el['drop-zone'].classList.remove('drag');
+  const files = e.dataTransfer.files;
+  if(files.length > 1) showToast('파일이 여러 개입니다. 첫 번째 파일만 사용합니다.');
+  if(files.length) handleFile(files[0]);
+});
+
+el['btn-sample'].addEventListener('click', () => {
+  const sample = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>HelloApp</title>' +
+    '<style>body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#f0f9ff;color:#0369a1}' +
+    '.card{background:#fff;padding:2rem;border-radius:1rem;box-shadow:0 4px 6px rgba(0,0,0,.1);text-align:center}' +
+    'button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}</style></head>' +
+    '<body><div class="card"><h1>안녕하세요!</h1><p id="n">버튼을 눌러보세요.</p>' +
+    '<button onclick="document.getElementById(\'n\').textContent=\'미리보기 정상 작동 중 ✓\'">눌러보기</button></div></body></html>';
+  appNameEdited = false; packageEdited = false;
+  setFileLoaded('sample.html', sample, new Blob([sample]).size);
+});
+
+// ---------- Preview (lazy, sandboxed) ----------
+function runPreview(){
+  if(!htmlContent){ showToast('먼저 HTML 파일을 업로드하세요.', true); return; }
+  const frame = el['preview-frame'];
+  frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups' +
+    (el['preview-storage'].checked ? ' allow-same-origin' : ''));
+  frame.srcdoc = htmlContent;
+  frame.classList.add('show');
+  el['preview-empty'].style.display = 'none';
+  previewDirty = false;
+}
+el['btn-preview-run'].addEventListener('click', runPreview);
+el['preview-storage'].addEventListener('change', () => { if(htmlContent && !previewDirty) runPreview(); });
+
+// ---------- Icon (always rasterized to 512 PNG: safe + Android-ready) ----------
+function setIconPreview(blob, source){
+  iconSource = source || 'manual';
+  if(iconSource === 'manual') selectedCandidateIdx = -1;
+  if(iconPreviewUrl) URL.revokeObjectURL(iconPreviewUrl);
+  iconPreviewUrl = URL.createObjectURL(blob);
+  customIconBlob = blob;
+  el['icon-preview-img'].src = iconPreviewUrl;
+  el['icon-preview-img'].classList.add('show');
+  el['icon-preview-text'].style.display = 'none';
+  el['btn-reset-icon'].classList.add('show');
+  markSelectedCandidate();
+}
+function resetIcon(){
+  iconToken++; candidateApplyToken++; customIconBlob = null; iconSource = 'default'; selectedCandidateIdx = -1;
+  if(iconPreviewUrl){ URL.revokeObjectURL(iconPreviewUrl); iconPreviewUrl = null; }
+  el['icon-file-input'].value = ''; el['icon-url-input'].value = '';
+  el['icon-preview-img'].removeAttribute('src');
+  el['icon-preview-img'].classList.remove('show');
+  el['icon-preview-text'].style.display = '';
+  el['btn-reset-icon'].classList.remove('show');
+  updateInitials();
+  markSelectedCandidate();
+}
+function loadImage(src, isRemote){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const timer = setTimeout(() => reject(new Error('이미지 로딩 시간이 초과되었습니다.')), 15000);
+    if(isRemote) img.crossOrigin = 'anonymous';
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); reject(new Error('이미지를 불러올 수 없습니다. (CORS 제한 또는 잘못된 주소)')); };
+    img.src = src;
+  });
+}
+async function imageToPng512(source){ // source: Blob | https URL string
+  const isRemote = typeof source === 'string';
+  const url = isRemote ? source : URL.createObjectURL(source);
+  try{
+    const img = await loadImage(url, isRemote);
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if(!w || !h) throw new Error('이미지 크기를 확인할 수 없습니다.');
+    if(w * h > 40000000) throw new Error('이미지가 너무 큽니다. 더 작은 이미지를 사용하세요.');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 512, 512);
+    const scale = Math.max(512 / w, 512 / h);
+    ctx.drawImage(img, (512 - w * scale) / 2, (512 - h * scale) / 2, w * scale, h * scale);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    if(!blob) throw new Error('이미지 변환에 실패했습니다.');
+    return blob;
+  }finally{ if(!isRemote) URL.revokeObjectURL(url); }
+}
+async function defaultIconBlob(appName){
+  const initials = nameInitials(appName);
+  if(defaultIconCache.key === initials && defaultIconCache.blob) return defaultIconCache.blob;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(0, 0, 512, 512, 108); else ctx.rect(0, 0, 512, 512);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 200px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(initials, 256, 268);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  if(!blob) throw new Error('기본 아이콘 생성에 실패했습니다.');
+  defaultIconCache = { key: initials, blob };
+  return blob;
+}
+el['icon-file-input'].addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  if(!file.type.startsWith('image/') && !/\.svg$/i.test(file.name)){
+    showToast('이미지 파일만 사용할 수 있습니다.', true); return;
+  }
+  if(file.size > 15 * 1024 * 1024){ showToast('아이콘 이미지가 너무 큽니다. 최대 15MB입니다.', true); return; }
+  const token = ++iconToken;
+  try{
+    const blob = await imageToPng512(file);
+    if(token !== iconToken) return;
+    setIconPreview(blob);
+    showToast('앱 아이콘이 512×512 PNG로 적용되었습니다.');
+  }catch(err){ if(token === iconToken) showToast(err.message, true); }
+});
+el['btn-search-icon'].addEventListener('click', () => {
+  const q = (el['icon-search-input'].value.trim() || cleanAppName(el['app-name'].value)) + ' app icon png';
+  window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), '_blank', 'noopener,noreferrer');
+  showToast('검색 탭에서 이미지 주소를 복사해 URL 칸에 붙여넣으세요.');
+});
+el['icon-search-input'].addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el['btn-search-icon'].click(); } });
+el['btn-apply-icon-url'].addEventListener('click', async () => {
+  const raw = el['icon-url-input'].value.trim();
+  let url;
+  try{ url = new URL(raw); }catch(e){ showToast('올바른 이미지 URL을 입력해 주세요.', true); return; }
+  if(url.protocol !== 'https:' && url.protocol !== 'http:'){ showToast('http/https 이미지 주소만 사용할 수 있습니다.', true); return; }
+  const token = ++iconToken;
+  el['btn-apply-icon-url'].disabled = true;
+  try{
+    const blob = await imageToPng512(url.href);
+    if(token !== iconToken) return;
+    setIconPreview(blob);
+    showToast('인터넷 이미지가 앱 아이콘으로 적용되었습니다.');
+  }catch(err){
+    if(token === iconToken) showToast('해당 사이트가 외부 로드를 차단했습니다. 이미지를 저장 후 업로드해 주세요.', true);
+  }finally{ el['btn-apply-icon-url'].disabled = false; }
+});
+el['icon-url-input'].addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el['btn-apply-icon-url'].click(); } });
+el['btn-reset-icon'].addEventListener('click', resetIcon);
+
+
+
+// ---------- Icon auto-generation / recommendation ----------
+// Candidates are drawn once as canvases and shown directly; PNG encoding
+// happens only for the one candidate that actually gets applied.
+function markSelectedCandidate(){
+  [...el['icon-candidates'].children].forEach((btn, i) =>
+    btn.classList.toggle('selected', i === selectedCandidateIdx));
+}
+function canvasToPngBlob(canvas){
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(b => b ? resolve(b) : reject(new Error('아이콘 생성에 실패했습니다.')), 'image/png'));
+}
+let pendingIconApply = null;
+function applyCandidate(idx, source){
+  const cand = iconCandidates[idx];
+  if(!cand) return Promise.resolve(false);
+  const token = ++candidateApplyToken;
+  pendingIconApply = (async () => {
+    const blob = await canvasToPngBlob(cand.canvas);
+    if(token !== candidateApplyToken) return false;
+    selectedCandidateIdx = idx;
+    setIconPreview(blob, source);
+    return true;
+  })();
+  return pendingIconApply;
+}
+function drawGeneratedIconCanvas(spec, appName){
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const [c1, c2] = spec.palette;
+  const initials = spec.initials || nameInitials(appName);
+  const grad = () => { const g = ctx.createLinearGradient(0,0,512,512); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+  const fillGrad = () => { ctx.fillStyle = grad(); ctx.fillRect(0,0,512,512); };
+  const decoCircles = () => {
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.beginPath(); ctx.arc(440,70,150,0,7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.10)';
+    ctx.beginPath(); ctx.arc(60,460,170,0,7); ctx.fill();
+  };
+  const glyph = (x, y, size, text) => {
+    ctx.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+    ctx.fillText(text || spec.glyph, x, y);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  };
+  const letters = (color, size, y, x) => {
+    ctx.fillStyle = color;
+    ctx.font = '800 ' + size + 'px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(initials, x || 256, y);
+  };
+  const mainMark = (x, y, size, letterColor) => {
+    if(spec.useInitials) letters(letterColor || '#ffffff', initials.length > 1 ? size * .78 : size, y, x);
+    else glyph(x, y, size);
+  };
+  const secondaryBadge = () => {
+    if(!spec.showSecondary || !spec.secondaryGlyph) return;
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath(); ctx.arc(392,392,86,0,7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    glyph(392, 398, 104, spec.secondaryGlyph);
+  };
+  const accentMark = () => {
+    if(!spec.showAccent || !spec.accentGlyph) return;
+    ctx.fillStyle = 'rgba(255,255,255,.28)';
+    ctx.beginPath(); ctx.arc(428,84,54,0,7); ctx.fill();
+    glyph(428, 88, 66, spec.accentGlyph);
+  };
+  if(spec.style === 'glyph'){ fillGrad(); decoCircles(); mainMark(256,264,270); secondaryBadge(); accentMark(); }
+  else if(spec.style === 'monogram'){ fillGrad(); decoCircles(); letters('#ffffff', initials.length > 1 ? 215 : 260, 266); }
+  else if(spec.style === 'pattern'){
+    fillGrad();
+    ctx.fillStyle = 'rgba(255,255,255,.20)';
+    if(spec.patternType === 'stripes' || spec.seed % 2 === 1){
+      ctx.save(); ctx.translate(256,256); ctx.rotate(-Math.PI/4);
+      for(let x = -512; x < 512; x += 64) ctx.fillRect(x, -512, 22, 1024);
+      ctx.restore();
+    }else{
+      for(let y = 36; y < 512; y += 72) for(let x = 36; x < 512; x += 72){
+        ctx.beginPath(); ctx.arc(x + ((y / 72) % 2) * 36, y, 9, 0, 7); ctx.fill();
+      }
+    }
+    mainMark(256,264,260); secondaryBadge(); accentMark();
+  }
+  else if(spec.style === 'dark'){
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,512,512);
+    const glow = ctx.createRadialGradient(256,256,40,256,256,300);
+    glow.addColorStop(0, c1); glow.addColorStop(1, 'rgba(15,23,42,0)');
+    ctx.globalAlpha = .55; ctx.fillStyle = glow; ctx.fillRect(0,0,512,512); ctx.globalAlpha = 1;
+    mainMark(256,264,265); accentMark();
+  }
+  else if(spec.style === 'ring'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,512,512);
+    ctx.strokeStyle = grad(); ctx.lineWidth = 36;
+    ctx.beginPath(); ctx.arc(256,256,188,0,7); ctx.stroke();
+    letters(shadeHex(c1,-.08), initials.length > 1 ? 180 : 220, 264);
+  }
+  else if(spec.style === 'pastel'){
+    ctx.fillStyle = shadeHex(c1, .34, -.25); ctx.fillRect(0,0,512,512);
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.arc(256,256,178,0,7); ctx.fill();
+    mainMark(256,264,235, shadeHex(c1,-.1)); accentMark();
+  }
+  else if(spec.style === 'badge'){
+    fillGrad(); decoCircles(); mainMark(238,238,250);
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(388,388,94,0,7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    if(spec.badgeGlyph) glyph(388, 394, 112, spec.badgeGlyph);
+    else letters(shadeHex(c1,-.05), initials.length > 1 ? 76 : 96, 394, 388);
+  }
+  else{ // split
+    ctx.fillStyle = c1; ctx.fillRect(0,0,512,512);
+    ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.moveTo(512,0); ctx.lineTo(512,512); ctx.lineTo(0,512); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.94)';
+    ctx.beginPath(); ctx.arc(256,256,158,0,7); ctx.fill();
+    mainMark(256,264,200, shadeHex(c1,-.1)); secondaryBadge();
+  }
+  return canvas;
+}
+function generateRecommendations(){
+  const appName = cleanAppName(el['app-name'].value);
+  const key = appName + '|' + iconSeed + '|' + signalsVersion;
+  if(key === lastRecommendationKey && iconCandidates.length) return;
+  lastRecommendationKey = key;
+  recommendToken++;
+  const { specs, reason, category } = buildIconSpecs(appName, iconSignals, iconSeed);
+  el['icon-rec-reason'].textContent = '✨ ' + reason;
+  el['icon-search-input'].placeholder = '아이콘 검색어 (예: ' + category.label + ' app icon)';
+  iconCandidates = specs.map(spec => ({ spec, canvas: drawGeneratedIconCanvas(spec, appName) }));
+  selectedCandidateIdx = -1;
+  const box = el['icon-candidates'];
+  box.textContent = '';
+  iconCandidates.forEach((cand, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'icon-cand';
+    btn.title = cand.spec.label + ' 아이콘 적용';
+    cand.canvas.setAttribute('role', 'img');
+    cand.canvas.setAttribute('aria-label', cand.spec.label + ' 추천 아이콘');
+    const cap = document.createElement('span');
+    cap.textContent = (i === 0 ? '★ ' : '') + cand.spec.label;
+    btn.append(cand.canvas, cap);
+    btn.addEventListener('click', async () => {
+      iconToken++;
+      if(await applyCandidate(i, 'picked'))
+        showToast("'" + cand.spec.label + "' 아이콘이 적용되었습니다.");
+    });
+    box.appendChild(btn);
+  });
+  if(el['icon-auto-apply'].checked && (iconSource === 'default' || iconSource === 'auto'))
+    applyCandidate(0, 'auto');
+  else markSelectedCandidate();
+}
+function scheduleRecommendations(){
+  clearTimeout(recommendTimer);
+  recommendTimer = setTimeout(generateRecommendations, 450);
+}
+el['btn-icon-regenerate'].addEventListener('click', () => {
+  iconSeed++;
+  generateRecommendations();
+  if(iconSource === 'manual' || iconSource === 'picked')
+    showToast('새 후보를 만들었어요. 직접 고른 아이콘은 그대로 두고, 후보를 누르면 교체됩니다.');
+});
+el['icon-auto-apply'].addEventListener('change', e => {
+  if(!e.target.checked) return;
+  if(iconSource === 'manual' || iconSource === 'picked'){
+    showToast('직접 고른 아이콘이 있어 자동 적용하지 않았습니다. 후보를 누르면 교체됩니다.');
+    return;
+  }
+  if(iconCandidates.length) applyCandidate(0, 'auto');
+  else generateRecommendations();
+});
+
+// ---------- ZIP build ----------
+const enc = new TextEncoder();
+const textFile = (name, text) => ({ name, data: enc.encode(text), compress: true });
+let iconBytesCache = { blob: null, bytes: null };
+async function blobFile(name, blob){
+  if(iconBytesCache.blob !== blob)
+    iconBytesCache = { blob, bytes: new Uint8Array(await blob.arrayBuffer()) };
+  return { name, data: iconBytesCache.bytes, compress: false };
+}
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000); // immediate revoke can cancel mobile downloads
+}
+async function buildZip(kind, button){
+  if(building || !htmlContent) return;
+  const appName = cleanAppName(el['app-name'].value);
+  const packageId = el['package-id'].value.trim();
+  if(kind === 'android' && validatePackageId(packageId)){ showToast(validatePackageId(packageId), true); return; }
+  building = true; refreshButtons();
+  const label = button.textContent;
+  button.innerHTML = '<span class="spin">⏳</span> ZIP 생성 중...';
+  try{
+    if(pendingIconApply) await pendingIconApply.catch(() => false);
+    const icon = customIconBlob || await defaultIconBlob(appName);
+    const indexHtml = prepareIndexHtml(htmlContent, appName);
+    const manifest = manifestJson(appName);
+    let files;
+    if(kind === 'github'){
+      files = [
+        textFile('index.html', indexHtml),
+        await blobFile('icon.png', icon),
+        textFile('manifest.json', manifest),
+        textFile('.nojekyll', ''),
+        textFile('.gitignore', '.DS_Store\nThumbs.db\nnode_modules/\n'),
+        textFile('.github/workflows/deploy.yml',
+          'name: Deploy to GitHub Pages\n\non:\n  push:\n    branches: ["main", "master"]\n  workflow_dispatch:\n\n' +
+          'permissions:\n  contents: read\n  pages: write\n  id-token: write\n\n' +
+          'concurrency:\n  group: pages\n  cancel-in-progress: false\n\n' +
+          'jobs:\n  deploy:\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n' +
+          '    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n' +
+          '      - name: Setup Pages\n        uses: actions/configure-pages@v5\n' +
+          '      - name: Upload artifact\n        uses: actions/upload-pages-artifact@v3\n        with:\n          path: \'.\'\n' +
+          '      - name: Deploy to GitHub Pages\n        id: deployment\n        uses: actions/deploy-pages@v4\n'),
+        textFile('README.md',
+          '# ' + appName + '\n\n`' + (originalFileName || 'index.html') + '` 파일을 GitHub Pages에 바로 배포할 수 있도록 구성된 패키지입니다.\n\n' +
+          '## 포함 파일\n- `index.html`: 메인 웹 페이지\n- `icon.png`, `manifest.json`: 앱 아이콘과 웹앱 정보\n' +
+          '- `.nojekyll`: Jekyll 빌드 비활성화\n- `.github/workflows/deploy.yml`: GitHub Actions 자동 배포\n\n' +
+          '## 배포 방법\n1. GitHub에서 새 저장소(Repository)를 생성합니다.\n' +
+          '2. 이 ZIP의 압축을 풀고 숨김 파일(`.nojekyll`, `.github`)을 포함한 모든 파일을 저장소에 업로드합니다.\n' +
+          '3. 저장소의 Settings -> Pages에서 Source를 `GitHub Actions`로 선택합니다.\n' +
+          '4. 잠시 후 제공되는 URL로 접속하여 확인합니다.\n')
+      ];
+    }else{
+      const configXml = '<?xml version=\'1.0\' encoding=\'utf-8\'?>\n' +
+        '<widget id="' + escapeXml(packageId) + '" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">\n' +
+        '    <name>' + escapeXml(appName) + '</name>\n' +
+        '    <description>' + escapeXml(appName) + ' Hybrid Android Application</description>\n' +
+        '    <content src="index.html" />\n    <icon src="www/icon.png" />\n' +
+        '    <access origin="*" />\n    <allow-intent href="http://*/*" />\n    <allow-intent href="https://*/*" />\n' +
+        '    <platform name="android">\n        <allow-intent href="market:*" />\n    </platform>\n</widget>\n';
+      files = [
+        textFile('www/index.html', indexHtml),
+        await blobFile('www/icon.png', icon),
+        textFile('www/manifest.json', manifest),
+        textFile('.gitignore', 'node_modules/\nandroid/\n.DS_Store\nThumbs.db\n*.apk\n*.aab\n'),
+        textFile('package.json', JSON.stringify({
+          name: npmNameFrom(appName, packageId), version: '1.0.0',
+          description: appName + ' Android Hybrid App',
+          scripts: { 'cap:add': 'npx cap add android', 'cap:sync': 'npx cap sync', 'cap:open': 'npx cap open android' },
+          dependencies: { '@capacitor/core': '^6.0.0', '@capacitor/android': '^6.0.0' },
+          devDependencies: { '@capacitor/cli': '^6.0.0' }
+        }, null, 2)),
+        textFile('capacitor.config.json', JSON.stringify({
+          appId: packageId, appName, webDir: 'www', server: { androidScheme: 'https' }
+        }, null, 2)),
+        textFile('config.xml', configXml),
+        textFile('README_ANDROID.md',
+          '# ' + appName + ' - Android 빌드 가이드\n\n`' + (originalFileName || 'index.html') + '` 파일을 기반으로 생성된 Capacitor 및 Cordova 호환 안드로이드 프로젝트입니다.\n\n' +
+          '## 포함 파일\n- `www/index.html`: 원본 HTML 앱\n- `www/manifest.json`, `www/icon.png`: 웹앱 메타데이터 및 앱 아이콘\n\n' +
+          '## 방법 1: Capacitor + Android Studio (권장)\n사전 준비: Node.js 및 Android Studio 설치\n\n' +
+          '압축을 푼 폴더에서 터미널을 열고 실행합니다:\n\n    npm install\n    npx cap add android\n    npx cap sync\n    npx cap open android\n\n' +
+          'Android Studio에서 Build > Build Bundle(s) / APK(s) > Build APK(s)를 클릭하여 APK를 생성합니다.\n\n' +
+          '## 방법 2: Cordova / 온라인 빌더\n이 폴더에는 `config.xml`과 `www/index.html`이 모두 포함되어 있어 Cordova CLI나 VoltBuilder에 ZIP을 그대로 업로드할 수 있습니다.\n')
+      ];
+    }
+    const zipBlob = await makeZip(files);
+    const zipName = safeZipName(appName, originalFileName) + (kind === 'android' ? '-android' : '-github') + '.zip';
+    downloadBlob(zipBlob, zipName);
+    showToast("'" + zipName + "' 다운로드 완료! (" + formatBytes(zipBlob.size) + ')');
+  }catch(err){
+    console.error(err);
+    showToast('ZIP 생성 중 오류가 발생했습니다: ' + (err && err.message ? err.message : err), true);
+  }finally{
+    building = false;
+    button.textContent = label;
+    refreshButtons(); // re-enable only if a file is still loaded
+  }
+}
+el['btn-build-github'].addEventListener('click', e => buildZip('github', e.currentTarget));
+el['btn-build-android'].addEventListener('click', e => buildZip('android', e.currentTarget));
+
+updateInitials();
+refreshButtons();
+if(window.requestIdleCallback) requestIdleCallback(generateRecommendations, { timeout: 800 });
+else setTimeout(generateRecommendations, 250);
+</script>
+</body>
+</html>
